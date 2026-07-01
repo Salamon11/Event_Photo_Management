@@ -6,4 +6,5 @@ target/
 *.iml
 .vscode/
 qr-codes/
+uploads/
 .DS_Store

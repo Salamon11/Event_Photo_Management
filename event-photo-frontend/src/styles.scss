@@ -19,3 +19,20 @@ body {
 @media (max-width: 600px) {
   .page-container { padding: 16px 12px 48px; }
 }
+
+.center-spinner {
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+}
+
+.error-text {
+  color: #c62828;
+  text-align: center;
+  padding: 32px;
+}
+
+.photo-preview-panel .mat-mdc-dialog-container {
+  padding: 0;
+  overflow: hidden;
+}

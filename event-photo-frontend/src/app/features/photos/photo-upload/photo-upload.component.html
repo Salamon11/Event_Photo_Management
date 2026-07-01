@@ -1,0 +1,71 @@
+<div class="page-container">
+  @if (loading) {
+    <div class="center-spinner"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (errorMessage) {
+    <p class="error-text">{{ errorMessage }}</p>
+  } @else if (event) {
+    <div class="header-row">
+      <div>
+        <a class="back-link" [routerLink]="['/events', event.eventId]">
+          <mat-icon>arrow_back</mat-icon> Back to Event
+        </a>
+        <h1>Upload Photos</h1>
+        <p class="subtitle">{{ event.eventName }}</p>
+      </div>
+      <button mat-stroked-button [routerLink]="['/events', event.eventId, 'photos']">
+        <mat-icon>photo_library</mat-icon> View Gallery
+      </button>
+    </div>
+
+    <mat-card
+      class="drop-zone"
+      [class.dragging]="isDragging"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave()"
+      (drop)="onDrop($event)">
+      <mat-icon class="upload-icon">cloud_upload</mat-icon>
+      <h2>Drag & drop photos here</h2>
+      <p>or</p>
+      <button mat-stroked-button (click)="fileInput.click()">
+        <mat-icon>folder_open</mat-icon> Browse Files
+      </button>
+      <input #fileInput type="file" accept="image/*" multiple hidden (change)="onFileSelected($event)">
+      <p class="hint">Supports JPEG, PNG, GIF, WEBP. Max 50MB per file.</p>
+    </mat-card>
+
+    @if (selectedFiles.length) {
+      <mat-card class="file-list-card">
+        <mat-card-header>
+          <mat-card-title>{{ selectedFiles.length }} file(s) selected</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="file-list">
+            @for (file of selectedFiles; track file.name; let i = $index) {
+              <div class="file-item">
+                <mat-icon>image</mat-icon>
+                <div class="file-info">
+                  <span class="name">{{ file.name }}</span>
+                  <span class="size">{{ formatSize(file.size) }}</span>
+                </div>
+                <button mat-icon-button (click)="removeFile(i)">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-flat-button color="primary" (click)="upload()" [disabled]="uploading">
+            @if (uploading) {
+              <mat-spinner diameter="20"></mat-spinner>
+            } @else {
+              <ng-container>
+                <mat-icon>upload</mat-icon> Upload All
+              </ng-container>
+            }
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  }
+</div>

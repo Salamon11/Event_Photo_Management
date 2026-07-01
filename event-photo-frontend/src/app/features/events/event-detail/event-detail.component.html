@@ -8,11 +8,19 @@
   } @else if (event) {
     <div class="header-row">
       <h1>{{ event.eventName }}</h1>
-      @if (authService.isAdmin()) {
-        <button mat-stroked-button [routerLink]="['/events', event.eventId, 'edit']">
-          <mat-icon>edit</mat-icon> Edit
+      <div class="header-actions">
+        <button mat-stroked-button [routerLink]="['/events', event.eventId, 'photos']">
+          <mat-icon>photo_library</mat-icon> Gallery
         </button>
-      }
+        @if (authService.isAdmin()) {
+          <button mat-stroked-button [routerLink]="['/events', event.eventId, 'photos', 'upload']">
+            <mat-icon>cloud_upload</mat-icon> Upload
+          </button>
+          <button mat-stroked-button [routerLink]="['/events', event.eventId, 'edit']">
+            <mat-icon>edit</mat-icon> Edit
+          </button>
+        }
+      </div>
     </div>
 
     <div class="detail-grid">

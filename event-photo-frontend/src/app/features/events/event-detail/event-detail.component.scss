@@ -7,6 +7,12 @@
   gap: 12px;
 }
 
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .center-spinner {
   display: flex;
   justify-content: center;

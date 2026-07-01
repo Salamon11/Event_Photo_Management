@@ -1,0 +1,91 @@
+<div class="page-container">
+  @if (loading && !dashboard) {
+    <div class="center-spinner"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (dashboard) {
+    <h1>My Dashboard</h1>
+
+    <mat-card class="profile-card">
+      <div class="profile-header">
+        @if (dashboard.profile.profilePicture) {
+          <img class="avatar" [src]="dashboard.profile.profilePicture" alt="Profile">
+        } @else {
+          <mat-icon class="avatar-icon">account_circle</mat-icon>
+        }
+        <div>
+          <h2>{{ dashboard.profile.name }}</h2>
+          <p>{{ dashboard.profile.email }}</p>
+          <span class="role-badge">Guest</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <section class="section">
+      <h3><mat-icon>event</mat-icon> Registered Events ({{ dashboard.registeredEvents.length }})</h3>
+      @if (!dashboard.registeredEvents.length) {
+        <mat-card class="empty-card">
+          <p>You haven't registered for any events yet. Scan an event QR code to get started.</p>
+        </mat-card>
+      } @else {
+        <div class="event-grid">
+          @for (reg of dashboard.registeredEvents; track reg.registrationId) {
+            <mat-card class="event-card">
+              <mat-card-header>
+                <mat-card-title>{{ reg.eventName }}</mat-card-title>
+                <mat-card-subtitle>Registered {{ reg.registeredAt | date:'medium' }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-actions>
+                <button mat-button [routerLink]="['/events', reg.eventId, 'photos']">
+                  <mat-icon>photo_library</mat-icon> View Gallery
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h3><mat-icon>photo</mat-icon> Photos Tagged With Me ({{ totalPhotos }})</h3>
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search</mat-label>
+          <input matInput [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)">
+        </mat-form-field>
+      </div>
+
+      @if (loading) {
+        <div class="center-spinner"><mat-spinner diameter="32"></mat-spinner></div>
+      } @else if (!photos.length) {
+        <mat-card class="empty-card">
+          <p>No photos tagged with you yet. Check back after the event photographer uploads and tags photos.</p>
+        </mat-card>
+      } @else {
+        <div class="photo-grid">
+          @for (photo of photos; track photo.photoId) {
+            <mat-card class="photo-card">
+              <div class="thumb" (click)="openPreview(photo)">
+                <app-auth-image [photoId]="photo.photoId" [alt]="photo.originalFileName"></app-auth-image>
+              </div>
+              <mat-card-content>
+                <p class="filename">{{ photo.originalFileName }}</p>
+                <p class="event-name">{{ photo.eventName }}</p>
+              </mat-card-content>
+              <mat-card-actions>
+                <button mat-button (click)="downloadPhoto(photo)">
+                  <mat-icon>download</mat-icon> Download
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          }
+        </div>
+        <mat-paginator
+          [length]="totalPhotos"
+          [pageSize]="pageSize"
+          [pageIndex]="page"
+          [pageSizeOptions]="[12, 24, 48]"
+          (page)="onPageChange($event)">
+        </mat-paginator>
+      }
+    </section>
+  }
+</div>

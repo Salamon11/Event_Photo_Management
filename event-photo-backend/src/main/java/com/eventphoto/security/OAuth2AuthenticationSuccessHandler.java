@@ -7,6 +7,7 @@ import com.eventphoto.entity.User;
 import com.eventphoto.repository.EventUserRepository;
 import com.eventphoto.repository.QrTokenRepository;
 import com.eventphoto.repository.UserRepository;
+import com.eventphoto.service.GuestRegistrationService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -38,6 +39,7 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
     private final UserRepository userRepository;
     private final QrTokenRepository qrTokenRepository;
     private final EventUserRepository eventUserRepository;
+    private final GuestRegistrationService guestRegistrationService;
     private final JwtService jwtService;
     private final String frontendBaseUrl;
     private final String oauthRedirectPath;
@@ -45,12 +47,14 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
     public OAuth2AuthenticationSuccessHandler(UserRepository userRepository,
                                                QrTokenRepository qrTokenRepository,
                                                EventUserRepository eventUserRepository,
+                                               GuestRegistrationService guestRegistrationService,
                                                JwtService jwtService,
                                                @Value("${app.frontend.base-url}") String frontendBaseUrl,
                                                @Value("${app.frontend.oauth-redirect-path}") String oauthRedirectPath) {
         this.userRepository = userRepository;
         this.qrTokenRepository = qrTokenRepository;
         this.eventUserRepository = eventUserRepository;
+        this.guestRegistrationService = guestRegistrationService;
         this.jwtService = jwtService;
         this.frontendBaseUrl = frontendBaseUrl;
         this.oauthRedirectPath = oauthRedirectPath;
@@ -93,6 +97,7 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
                     EventUser eventUser = EventUser.builder().event(event).user(user).build();
                     eventUserRepository.save(eventUser);
                 }
+                guestRegistrationService.registerGuest(event, user);
             }
         }
 

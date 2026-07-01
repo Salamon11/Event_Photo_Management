@@ -1,0 +1,90 @@
+<div class="page-container">
+  @if (loading) {
+    <div class="center-spinner"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (errorMessage) {
+    <p class="error-text">{{ errorMessage }}</p>
+  } @else if (event) {
+    <div class="header-row">
+      <div>
+        <a class="back-link" [routerLink]="['/events', event.eventId]">
+          <mat-icon>arrow_back</mat-icon> Back to Event
+        </a>
+        <h1>Photo Gallery</h1>
+        <p class="subtitle">{{ event.eventName }}</p>
+      </div>
+      @if (authService.isAdmin()) {
+        <button mat-flat-button color="primary" [routerLink]="['/events', event.eventId, 'photos', 'upload']">
+          <mat-icon>cloud_upload</mat-icon> Upload Photos
+        </button>
+      }
+    </div>
+
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search photos</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)" placeholder="Filename or caption">
+    </mat-form-field>
+
+    @if (loadingPhotos) {
+      <div class="center-spinner"><mat-spinner diameter="36"></mat-spinner></div>
+    } @else if (!photos.length) {
+      <mat-card class="empty-card">
+        <mat-icon>photo_library</mat-icon>
+        <h3>No photos yet</h3>
+        <p>Photos uploaded for this event will appear here.</p>
+        @if (authService.isAdmin()) {
+          <button mat-stroked-button [routerLink]="['/events', event.eventId, 'photos', 'upload']">
+            Upload Photos
+          </button>
+        }
+      </mat-card>
+    } @else {
+      <div class="photo-grid">
+        @for (photo of photos; track photo.photoId) {
+          <mat-card class="photo-card" (click)="openPreview(photo)">
+            <div class="thumb-wrapper">
+              <app-auth-image [photoId]="photo.photoId" [alt]="photo.originalFileName"></app-auth-image>
+              @if (photo.taggedGuests.length) {
+                <span class="tag-badge">{{ photo.taggedGuests.length }}</span>
+              }
+            </div>
+            <mat-card-content>
+              <p class="filename" [title]="photo.originalFileName">{{ photo.originalFileName }}</p>
+              @if (photo.taggedGuests.length) {
+                <mat-chip-set>
+                  @for (guest of photo.taggedGuests.slice(0, 2); track guest.userId) {
+                    <mat-chip>{{ guest.name }}</mat-chip>
+                  }
+                  @if (photo.taggedGuests.length > 2) {
+                    <mat-chip>+{{ photo.taggedGuests.length - 2 }}</mat-chip>
+                  }
+                </mat-chip-set>
+              }
+            </mat-card-content>
+            <mat-card-actions>
+              <button mat-icon-button (click)="downloadPhoto(photo, $event)">
+                <mat-icon>download</mat-icon>
+              </button>
+              @if (authService.isAdmin()) {
+                <button mat-icon-button (click)="tagGuests(photo, $event)">
+                  <mat-icon>person_add</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deletePhoto(photo, $event)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+
+      <mat-paginator
+        [length]="totalElements"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[12, 20, 40]"
+        [pageIndex]="page"
+        (page)="onPageChange($event)">
+      </mat-paginator>
+    }
+  }
+</div>
