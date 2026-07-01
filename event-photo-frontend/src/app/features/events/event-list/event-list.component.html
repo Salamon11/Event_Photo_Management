@@ -1,0 +1,54 @@
+<div class="page-container">
+  <div class="header-row">
+    <h1>Events</h1>
+    @if (authService.isAdmin()) {
+      <button mat-raised-button color="primary" routerLink="/events/new">
+        <mat-icon>add</mat-icon>
+        New Event
+      </button>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="center-spinner">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (errorMessage) {
+    <p class="error-text">{{ errorMessage }}</p>
+  } @else if (events.length === 0) {
+    <mat-card class="empty-card">
+      <mat-card-content>
+        <mat-icon class="empty-icon">event_busy</mat-icon>
+        <p>No events yet.</p>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <div class="event-grid">
+      @for (event of events; track event.eventId) {
+        <mat-card class="event-card" [routerLink]="['/events', event.eventId]">
+          <mat-card-header>
+            <mat-card-title>{{ event.eventName }}</mat-card-title>
+            <mat-card-subtitle>{{ event.eventDate | date:'mediumDate' }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="venue"><mat-icon inline>place</mat-icon> {{ event.venue }}</p>
+            <p class="organizer"><mat-icon inline>person</mat-icon> {{ event.organizerName }}</p>
+            @if (event.description) {
+              <p class="description">{{ event.description }}</p>
+            }
+          </mat-card-content>
+          @if (authService.isAdmin()) {
+            <mat-card-actions align="end">
+              <button mat-icon-button [routerLink]="['/events', event.eventId, 'edit']" (click)="$event.stopPropagation()">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteEvent(event, $event)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+          }
+        </mat-card>
+      }
+    </div>
+  }
+</div>

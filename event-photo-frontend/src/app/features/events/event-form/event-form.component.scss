@@ -1,0 +1,21 @@
+.narrow {
+  max-width: 640px;
+}
+
+.center-spinner {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn-spinner {
+  display: inline-block;
+  margin-right: 8px;
+}

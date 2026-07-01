@@ -1,0 +1,51 @@
+<div class="page-container">
+  @if (loading) {
+    <div class="center-spinner">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (errorMessage) {
+    <p class="error-text">{{ errorMessage }}</p>
+  } @else if (event) {
+    <div class="header-row">
+      <h1>{{ event.eventName }}</h1>
+      @if (authService.isAdmin()) {
+        <button mat-stroked-button [routerLink]="['/events', event.eventId, 'edit']">
+          <mat-icon>edit</mat-icon> Edit
+        </button>
+      }
+    </div>
+
+    <div class="detail-grid">
+      <mat-card class="info-card">
+        <mat-card-content>
+          @if (event.description) {
+            <p class="description">{{ event.description }}</p>
+          }
+          <div class="info-row"><mat-icon>event</mat-icon><span>{{ event.eventDate | date:'fullDate' }}</span></div>
+          <div class="info-row"><mat-icon>place</mat-icon><span>{{ event.venue }}</span></div>
+          <div class="info-row"><mat-icon>person</mat-icon><span>Organized by {{ event.organizerName }}</span></div>
+        </mat-card-content>
+      </mat-card>
+
+      @if (authService.isAdmin() && event.qrCodeUrl) {
+        <mat-card class="qr-card">
+          <mat-card-header>
+            <mat-card-title>Event QR Code</mat-card-title>
+            <mat-card-subtitle>Guests scan this to check in and sign in with Google</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <img [src]="event.qrCodeUrl" alt="Event QR Code" class="qr-image">
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button (click)="downloadQr()">
+              <mat-icon>download</mat-icon> Download
+            </button>
+            <button mat-button (click)="regenerateQr()">
+              <mat-icon>refresh</mat-icon> Regenerate
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

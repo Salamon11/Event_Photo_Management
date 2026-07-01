@@ -1,0 +1,9 @@
+target/
+*.class
+*.log
+.env
+.idea/
+*.iml
+.vscode/
+qr-codes/
+.DS_Store

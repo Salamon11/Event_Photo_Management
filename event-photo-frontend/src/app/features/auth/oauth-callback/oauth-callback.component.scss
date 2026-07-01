@@ -1,0 +1,15 @@
+.callback-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 64px);
+}
+
+.callback-card {
+  text-align: center;
+  padding: 32px;
+}
+
+mat-spinner {
+  margin: 0 auto 16px;
+}

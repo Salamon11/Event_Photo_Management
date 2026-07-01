@@ -1,0 +1,13 @@
+<div class="callback-container">
+  <mat-card class="callback-card">
+    <mat-card-content>
+      @if (!error) {
+        <mat-spinner diameter="48"></mat-spinner>
+        <h2>Signing you in…</h2>
+      } @else {
+        <h2>Sign-in Error</h2>
+        <p>{{ error }}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

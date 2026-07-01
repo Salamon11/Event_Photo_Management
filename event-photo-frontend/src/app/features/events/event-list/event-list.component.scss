@@ -1,0 +1,60 @@
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.center-spinner {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.error-text { color: #d32f2f; }
+
+.empty-card {
+  text-align: center;
+  padding: 48px 16px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  height: 48px;
+  width: 48px;
+  color: rgba(0,0,0,.3);
+}
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.event-card {
+  cursor: pointer;
+  transition: box-shadow .2s ease;
+  &:hover { box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+}
+
+.venue, .organizer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  color: rgba(0,0,0,.7);
+  font-size: 14px;
+}
+
+.description {
+  margin-top: 8px;
+  font-size: 14px;
+  color: rgba(0,0,0,.6);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

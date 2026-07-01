@@ -1,0 +1,65 @@
+<div class="page-container narrow">
+  <h1>{{ isEditMode ? 'Edit Event' : 'Create Event' }}</h1>
+
+  @if (loading) {
+    <div class="center-spinner">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else {
+    <mat-card>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Event Name</mat-label>
+            <input matInput formControlName="eventName" maxlength="150" required>
+            @if (form.get('eventName')?.hasError('required') && form.get('eventName')?.touched) {
+              <mat-error>Event name is required</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="4" maxlength="2000"></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Event Date</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="eventDate" [min]="minDate" required>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            @if (form.get('eventDate')?.hasError('required') && form.get('eventDate')?.touched) {
+              <mat-error>Event date is required</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Venue</mat-label>
+            <input matInput formControlName="venue" maxlength="255" required>
+            @if (form.get('venue')?.hasError('required') && form.get('venue')?.touched) {
+              <mat-error>Venue is required</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Organizer Name</mat-label>
+            <input matInput formControlName="organizerName" maxlength="150" required>
+            @if (form.get('organizerName')?.hasError('required') && form.get('organizerName')?.touched) {
+              <mat-error>Organizer name is required</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="actions">
+            <button mat-button type="button" routerLink="/events">Cancel</button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="submitting">
+              @if (submitting) {
+                <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
+              }
+              {{ isEditMode ? 'Save Changes' : 'Create Event' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

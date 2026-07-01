@@ -1,0 +1,18 @@
+<div class="scan-container">
+  <mat-card class="scan-card">
+    <mat-card-content>
+      @if (loading) {
+        <mat-spinner diameter="48"></mat-spinner>
+        <h2>Verifying event QR code…</h2>
+        <p>Redirecting you to Google Sign-In shortly.</p>
+      } @else if (error) {
+        <mat-icon class="error-icon">error_outline</mat-icon>
+        <h2>Something went wrong</h2>
+        <p>{{ error }}</p>
+        <button mat-raised-button color="primary" (click)="retryManualLogin()">
+          Try Signing In Again
+        </button>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

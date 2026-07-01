@@ -1,0 +1,35 @@
+<mat-toolbar color="primary">
+  <span class="brand" routerLink="/events">
+    <mat-icon>photo_camera</mat-icon>
+    Event Photo Manager
+  </span>
+
+  <span class="spacer"></span>
+
+  @if (authService.isLoggedIn()) {
+    @if (authService.isAdmin()) {
+      <button mat-button routerLink="/events/new">
+        <mat-icon>add</mat-icon>
+        New Event
+      </button>
+    }
+
+    <button mat-icon-button [matMenuTriggerFor]="userMenu">
+      @if (authService.currentUser()?.profilePicture) {
+        <img class="avatar" [src]="authService.currentUser()?.profilePicture" alt="avatar">
+      } @else {
+        <mat-icon>account_circle</mat-icon>
+      }
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <div class="menu-user-info">
+        <strong>{{ authService.currentUser()?.name }}</strong>
+        <div class="email">{{ authService.currentUser()?.email }}</div>
+      </div>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        Logout
+      </button>
+    </mat-menu>
+  }
+</mat-toolbar>

@@ -1,0 +1,65 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: event-photo-backend
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/event_photo_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true
+    username: root
+    password: 
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+    open-in-view: false
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:your-google-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:your-google-client-secret}
+            scope:
+              - email
+              - profile
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:c2VjdXJlLXNlY3JldC1rZXktZm9yLWpXVC1zaWduaW5nLXByb2R1Y3Rpb24tcmVhZHktY2hhbmdlLW1l}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  frontend:
+    base-url: ${FRONTEND_BASE_URL:http://localhost:4200}
+    oauth-redirect-path: /auth/callback
+  qr:
+    storage-path: ${QR_STORAGE_PATH:./qr-codes}
+    base-check-in-url: ${QR_CHECK_IN_BASE_URL:http://localhost:4200/check-in}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.eventphoto: ${LOG_LEVEL:INFO}

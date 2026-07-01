@@ -1,0 +1,26 @@
+.login-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 64px);
+  padding: 16px;
+}
+
+.login-card {
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  padding: 24px 8px;
+}
+
+.hero-icon {
+  font-size: 56px;
+  height: 56px;
+  width: 56px;
+  color: #3f51b5;
+}
+
+.google-btn {
+  margin-top: 24px;
+  width: 100%;
+}
