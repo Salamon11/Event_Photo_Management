@@ -70,10 +70,19 @@ export class AuthService {
   }
 
   logout(): void {
+    // Check if current user is admin BEFORE clearing the session
+    const isAdminUser = this.isAdmin();
+
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     this.currentUser.set(null);
-    this.router.navigate(['/login']);
+
+    // Redirect guests to Google-only login page, admins to full login page
+    if (isAdminUser) {
+      this.router.navigate(['/login']);
+    } else {
+      this.router.navigate(['/login'], { queryParams: { guestOnly: 'true' } });
+    }
   }
 
   private readStoredUser(): User | null {

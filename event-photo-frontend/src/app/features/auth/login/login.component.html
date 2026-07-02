@@ -5,20 +5,20 @@
       <h1>Event Photo Manager</h1>
 
       <div *ngIf="!showAdminLogin; else adminLoginTemplate">
-        <!-- <p>Sign in with your Google account to view events and manage photos.</p>
+        @if(guestOnly) {
+        <p>Sign in with your Google account to view events and manage photos.</p>
         <button mat-raised-button color="primary" class="google-btn" (click)="loginWithGoogle()">
           <mat-icon>login</mat-icon>
           Sign in with Google
         </button>
+      }
 
-        <div class="divider">
-          <span>OR</span>
-        </div> -->
-
-        <button mat-button color="accent" (click)="showAdminLogin = true">
+      @if(adminOnly) {
+        <button mat-button color="accent" *ngIf="!guestOnly" (click)="showAdminLogin = true">
           <mat-icon>admin_panel_settings</mat-icon>
           Admin Login
         </button>
+      }
       </div>
 
       <ng-template #adminLoginTemplate>
@@ -48,7 +48,7 @@
 
             <button mat-button color="accent" (click)="showAdminLogin = false" type="button">
               <mat-icon>arrow_back</mat-icon>
-              Back to Google Login
+              Back to Admin Login
             </button>
           </div>
         </form>

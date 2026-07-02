@@ -1,4 +1,4 @@
-import { Component, TemplateRef, ViewChild } from '@angular/core';
+import { Component, TemplateRef, ViewChild, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,7 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
@@ -30,6 +30,8 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 export class LoginComponent {
   showAdminLogin = false;
   showAdminRegistration = false;
+  guestOnly = false;
+  adminOnly= false;
 
   adminLoginForm: FormGroup;
   adminRegisterForm: FormGroup;
@@ -40,6 +42,7 @@ export class LoginComponent {
     private authService: AuthService,
     private fb: FormBuilder,
     private router: Router,
+    private route: ActivatedRoute,
     private snackBar: MatSnackBar,
     private dialog: MatDialog
   ) {
@@ -52,6 +55,20 @@ export class LoginComponent {
       name: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(8)]]
+    });
+  }
+
+  ngOnInit(): void {
+    // Check if this is a guest-only logout redirect
+    this.route.queryParams.subscribe(params => {
+      if (params['guestOnly'] === 'true') {
+        this.guestOnly = true;
+        this.showAdminLogin = false;
+      }
+      else {
+        this.adminOnly = true;
+        this.showAdminLogin = false;
+      }
     });
   }
 
