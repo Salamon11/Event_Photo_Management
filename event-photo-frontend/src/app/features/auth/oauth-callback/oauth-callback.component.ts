@@ -28,6 +28,13 @@ export class OauthCallbackComponent implements OnInit {
   ngOnInit(): void {
     const token = this.route.snapshot.queryParamMap.get('token');
     const eventId = this.route.snapshot.queryParamMap.get('eventId');
+    const error = this.route.snapshot.queryParamMap.get('error');
+
+    // Check for admin OAuth error
+    if (error === 'admin_oauth_not_allowed') {
+      this.error = 'Admin users cannot use Google login. Please use the admin login form with your email and password.';
+      return;
+    }
 
     if (!token) {
       this.error = 'Login failed. No authentication token was received.';

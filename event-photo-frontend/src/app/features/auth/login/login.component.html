@@ -3,11 +3,99 @@
     <mat-card-content>
       <mat-icon class="hero-icon">photo_camera</mat-icon>
       <h1>Event Photo Manager</h1>
-      <p>Sign in with your Google account to view events and manage photos.</p>
-      <button mat-raised-button color="primary" class="google-btn" (click)="loginWithGoogle()">
-        <mat-icon>login</mat-icon>
-        Sign in with Google
-      </button>
+
+      <div *ngIf="!showAdminLogin; else adminLoginTemplate">
+        <!-- <p>Sign in with your Google account to view events and manage photos.</p>
+        <button mat-raised-button color="primary" class="google-btn" (click)="loginWithGoogle()">
+          <mat-icon>login</mat-icon>
+          Sign in with Google
+        </button>
+
+        <div class="divider">
+          <span>OR</span>
+        </div> -->
+
+        <button mat-button color="accent" (click)="showAdminLogin = true">
+          <mat-icon>admin_panel_settings</mat-icon>
+          Admin Login
+        </button>
+      </div>
+
+      <ng-template #adminLoginTemplate>
+        <h2>Admin Login</h2>
+        <form [formGroup]="adminLoginForm" (ngSubmit)="onAdminLogin()" class="admin-form">
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" type="email" placeholder="admin@example.com">
+            <mat-error *ngIf="adminLoginForm.get('email')?.hasError('required')">Email is required</mat-error>
+            <mat-error *ngIf="adminLoginForm.get('email')?.hasError('email')">Please enter a valid email</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Password</mat-label>
+            <input matInput formControlName="password" type="password" placeholder="Password">
+            <mat-error *ngIf="adminLoginForm.get('password')?.hasError('required')">Password is required</mat-error>
+            <mat-error *ngIf="adminLoginForm.get('password')?.hasError('minlength')">
+              Password must be at least 8 characters
+            </mat-error>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="adminLoginForm.invalid">
+              <mat-icon>login</mat-icon>
+              Admin Login
+            </button>
+
+            <button mat-button color="accent" (click)="showAdminLogin = false" type="button">
+              <mat-icon>arrow_back</mat-icon>
+              Back to Google Login
+            </button>
+          </div>
+        </form>
+
+        <div class="register-section">
+          <p>Need an admin account?</p>
+          <button mat-button color="warn" (click)="openAdminRegistrationDialog()">
+            <mat-icon>person_add</mat-icon>
+            Register Admin
+          </button>
+        </div>
+      </ng-template>
     </mat-card-content>
   </mat-card>
 </div>
+
+<ng-template #adminRegistrationDialog>
+  <h2 mat-dialog-title>Admin Registration</h2>
+  <mat-dialog-content>
+    <form [formGroup]="adminRegisterForm">
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" placeholder="Your name">
+        <mat-error *ngIf="adminRegisterForm.get('name')?.hasError('required')">Name is required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" placeholder="admin@example.com">
+        <mat-error *ngIf="adminRegisterForm.get('email')?.hasError('required')">Email is required</mat-error>
+        <mat-error *ngIf="adminRegisterForm.get('email')?.hasError('email')">Please enter a valid email</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Password</mat-label>
+        <input matInput formControlName="password" type="password" placeholder="Password">
+        <mat-error *ngIf="adminRegisterForm.get('password')?.hasError('required')">Password is required</mat-error>
+        <mat-error *ngIf="adminRegisterForm.get('password')?.hasError('minlength')">
+          Password must be at least 8 characters
+        </mat-error>
+      </mat-form-field>
+    </form>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button mat-dialog-close>Cancel</button>
+      <button mat-button color="primary" [disabled]="adminRegisterForm.invalid" (click)="onAdminRegister()">
+        Register
+      </button>
+    </mat-dialog-actions>
+  </ng-template>

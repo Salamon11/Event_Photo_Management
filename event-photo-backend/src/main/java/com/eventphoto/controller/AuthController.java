@@ -1,5 +1,8 @@
 package com.eventphoto.controller;
 
+import com.eventphoto.dto.AdminLoginRequestDTO;
+import com.eventphoto.dto.AdminRegistrationRequestDTO;
+import com.eventphoto.dto.AuthResponseDTO;
 import com.eventphoto.dto.UserDTO;
 import com.eventphoto.security.UserPrincipal;
 import com.eventphoto.service.UserService;
@@ -43,5 +46,19 @@ public class AuthController {
     public ResponseEntity<UserDTO> getCurrentUser(@AuthenticationPrincipal UserPrincipal principal) {
         UserDTO user = userService.getCurrentUserProfile(principal.getEmail());
         return ResponseEntity.ok(user);
+    }
+
+    @PostMapping("/admin/register")
+    @Operation(summary = "Register a new admin user (public - for initial setup)")
+    public ResponseEntity<AuthResponseDTO> registerAdmin(@RequestBody AdminRegistrationRequestDTO request) {
+        AuthResponseDTO response = userService.registerAdmin(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/admin/login")
+    @Operation(summary = "Admin login with email and password (public)")
+    public ResponseEntity<AuthResponseDTO> loginAdmin(@RequestBody AdminLoginRequestDTO request) {
+        AuthResponseDTO response = userService.loginAdmin(request);
+        return ResponseEntity.ok(response);
     }
 }

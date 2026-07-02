@@ -34,6 +34,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                      @NonNull HttpServletResponse response,
                                      @NonNull FilterChain filterChain) throws ServletException, IOException {
 
+        // Skip JWT processing for public endpoints
+        if (request.getRequestURI().startsWith("/api/auth/") ||
+            request.getRequestURI().startsWith("/oauth2/") ||
+            request.getRequestURI().startsWith("/login/")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         final String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {

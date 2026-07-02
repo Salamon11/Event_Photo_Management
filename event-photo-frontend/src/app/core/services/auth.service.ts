@@ -5,6 +5,22 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { User } from '../models/user.model';
 
+interface AdminLoginRequest {
+  email: string;
+  password: string;
+}
+
+interface AdminRegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+
+interface AuthResponse {
+  token: string;
+  user: User;
+}
+
 const TOKEN_KEY = 'epm_token';
 const USER_KEY = 'epm_user';
 
@@ -63,5 +79,31 @@ export class AuthService {
   private readStoredUser(): User | null {
     const raw = localStorage.getItem(USER_KEY);
     return raw ? JSON.parse(raw) as User : null;
+  }
+
+  loginAdmin(email: string, password: string): Observable<AuthResponse> {
+    const request: AdminLoginRequest = { email, password };
+    return this.http.post<AuthResponse>(environment.adminLoginUrl, request, {
+      headers: { 'Content-Type': 'application/json' }
+    }).pipe(
+      tap((response) => {
+        localStorage.setItem(TOKEN_KEY, response.token);
+        localStorage.setItem(USER_KEY, JSON.stringify(response.user));
+        this.currentUser.set(response.user);
+      })
+    );
+  }
+
+  registerAdmin(name: string, email: string, password: string): Observable<AuthResponse> {
+    const request: AdminRegisterRequest = { name, email, password };
+    return this.http.post<AuthResponse>(environment.adminRegisterUrl, request, {
+      headers: { 'Content-Type': 'application/json' }
+    }).pipe(
+      tap((response) => {
+        localStorage.setItem(TOKEN_KEY, response.token);
+        localStorage.setItem(USER_KEY, JSON.stringify(response.user));
+        this.currentUser.set(response.user);
+      })
+    );
   }
 }

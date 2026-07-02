@@ -71,7 +71,16 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
         String picture = oAuth2User.getAttribute("picture");
         String googleId = oAuth2User.getAttribute("sub");
 
-        User user = userRepository.findByEmail(email).orElseGet(User::new);
+        // Check if user is an admin trying to use OAuth - this should be blocked
+        User existingUser = userRepository.findByEmail(email).orElse(null);
+        if (existingUser != null && existingUser.getRole() == User.Role.ADMIN) {
+            // Admin users cannot use OAuth - redirect to error page
+            String errorUrl = frontendBaseUrl + "/login?error=admin_oauth_not_allowed";
+            response.sendRedirect(errorUrl);
+            return;
+        }
+
+        User user = existingUser != null ? existingUser : new User();
         user.setEmail(email);
         user.setName(name);
         user.setProfilePicture(picture);

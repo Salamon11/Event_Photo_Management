@@ -33,6 +33,9 @@ public class User {
     @Column(name = "google_id", unique = true, length = 100)
     private String googleId;
 
+    @Column(name = "password", length = 255)
+    private String password;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
     @Builder.Default
