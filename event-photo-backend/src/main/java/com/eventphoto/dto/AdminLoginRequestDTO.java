@@ -12,3 +12,4 @@ public record AdminLoginRequestDTO(
     @Schema(example = "securePassword123!")
     @NotBlank
     String password
+) { }

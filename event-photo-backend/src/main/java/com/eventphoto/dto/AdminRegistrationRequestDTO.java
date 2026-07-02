@@ -17,3 +17,4 @@ public record AdminRegistrationRequestDTO(
     @Schema(example = "securePassword123!")
     @NotBlank @Size(min = 8)
     String password
+){}
