@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>Capture Selfie</h2>
+
+<mat-dialog-content>
+  <div class="camera-container">
+    <div *ngIf="!capturedImage" class="camera-view">
+      <div *ngIf="isLoading" class="loading-overlay">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Accessing camera...</p>
+      </div>
+
+      <video id="video" autoplay playsinline class="video-feed"></video>
+
+      <div class="camera-controls">
+        <button mat-icon-button (click)="switchCamera()" aria-label="Switch camera">
+          <mat-icon>switch_camera</mat-icon>
+        </button>
+
+        <button mat-fab color="primary" (click)="capturePhoto()" aria-label="Capture photo">
+          <mat-icon>camera</mat-icon>
+        </button>
+
+        <div class="placeholder"></div> <!-- For spacing -->
+      </div>
+    </div>
+
+    <div *ngIf="capturedImage" class="captured-preview">
+      <img [src]="capturedImage" alt="Captured photo" class="captured-image">
+
+      <div class="preview-controls">
+        <button mat-stroked-button (click)="retakePhoto()">
+          <mat-icon>refresh</mat-icon> Retake
+        </button>
+
+        <button mat-raised-button color="primary" (click)="confirmPhoto()">
+          <mat-icon>check</mat-icon> Use Photo
+        </button>
+      </div>
+    </div>
+
+    <div class="requirements">
+      <h4>Photo Requirements:</h4>
+      <ul>
+        <li>One visible face only</li>
+        <li>Front-facing image</li>
+        <li>Good lighting</li>
+        <li>No sunglasses or face covering</li>
+        <li>Clear, focused image</li>
+      </ul>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Cancel</button>
+</mat-dialog-actions>

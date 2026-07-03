@@ -1,0 +1,39 @@
+<h2 mat-dialog-title>Upload Reference Photo</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="uploadForm">
+    <div class="upload-container">
+      <div class="file-upload" (click)="fileInput.click()">
+        <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/jpeg,image/jpg,image/png" style="display: none">
+        <mat-icon class="upload-icon">cloud_upload</mat-icon>
+        <p>Click to upload or drag and drop</p>
+        <p class="file-types">JPG, JPEG, or PNG (Max 5MB)</p>
+      </div>
+
+      <div *ngIf="previewUrl" class="image-preview">
+        <h3>Preview:</h3>
+        <img [src]="previewUrl" alt="Preview" class="preview-image">
+        <p>{{ selectedFile?.name }} ({{ (selectedFile?.size / 1024 / 1024).toFixed(2) }} MB)</p>
+      </div>
+
+      <div class="requirements">
+        <h4>Photo Requirements:</h4>
+        <ul>
+          <li>One visible face only</li>
+          <li>Front-facing image</li>
+          <li>Good lighting</li>
+          <li>No sunglasses or face covering</li>
+          <li>Clear, focused image</li>
+        </ul>
+      </div>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" [disabled]="isLoading">Cancel</button>
+  <button mat-raised-button color="primary" (click)="uploadPhoto()" [disabled]="isLoading || !selectedFile">
+    <span *ngIf="!isLoading">Upload Photo</span>
+    <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+  </button>
+</mat-dialog-actions>

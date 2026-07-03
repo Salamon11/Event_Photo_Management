@@ -1,0 +1,46 @@
+<div class="face-registration-container">
+  <mat-toolbar color="primary" class="registration-toolbar">
+    <span>Face Recognition Registration</span>
+  </mat-toolbar>
+
+  <div *ngIf="isLoading" class="loading-overlay">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Processing...</p>
+  </div>
+
+  <div class="registration-content">
+    <!-- Step 1: Profile Picture Check -->
+    <div *ngIf="currentStep === 0" class="step-container">
+      <h2>Welcome, {{ userProfile?.name || 'Guest' }}!</h2>
+
+      <div *ngIf="hasProfilePicture" class="profile-preview">
+        <h3>We found your Google profile picture:</h3>
+        <img [src]="profilePictureUrl || ''" alt="Profile Picture" class="profile-image">
+        <p>Would you like to use this photo for automatic face recognition?</p>
+
+        <div class="button-group">
+          <button mat-raised-button color="primary" (click)="continueWithGooglePhoto()">
+            Continue with this photo
+          </button>
+          <button mat-stroked-button (click)="uploadAnotherPhoto()">
+            Upload another photo
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!hasProfilePicture" class="no-profile-picture">
+        <h3>No profile picture found</h3>
+        <p>Please upload a clear front-facing photo or capture a selfie to enable automatic photo recognition.</p>
+
+        <div class="button-group">
+          <button mat-raised-button color="primary" (click)="captureSelfie()">
+            <mat-icon>camera_alt</mat-icon> Capture Selfie
+          </button>
+          <button mat-stroked-button (click)="uploadAnotherPhoto()">
+            <mat-icon>upload</mat-icon> Upload Photo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

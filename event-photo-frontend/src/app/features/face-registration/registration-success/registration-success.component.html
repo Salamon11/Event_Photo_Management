@@ -1,0 +1,30 @@
+<div class="success-container">
+  <mat-card class="success-card">
+    <div class="success-icon">
+      <mat-icon color="primary" class="large-icon">check_circle</mat-icon>
+    </div>
+
+    <h2>Face Registration Successful!</h2>
+
+    <p>Your face has been successfully registered for automatic photo recognition.</p>
+
+    <p class="benefits">
+      Now you can enjoy:
+      <ul>
+        <li>Automatic tagging in event photos</li>
+        <li>Quick photo search by your face</li>
+        <li>Personalized event photo galleries</li>
+      </ul>
+    </p>
+
+    <div class="action-buttons">
+      <button mat-raised-button color="primary" (click)="goToGallery()">
+        <mat-icon>photo_library</mat-icon> View Gallery
+      </button>
+
+      <button mat-stroked-button (click)="goToProfile()">
+        <mat-icon>account_circle</mat-icon> My Profile
+      </button>
+    </div>
+  </mat-card>
+</div>

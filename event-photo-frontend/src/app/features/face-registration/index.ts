@@ -1,0 +1,1 @@
+export { FaceRegistrationComponent } from './face-registration.component';

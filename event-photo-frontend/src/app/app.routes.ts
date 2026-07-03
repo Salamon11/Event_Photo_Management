@@ -65,6 +65,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/events/event-detail/event-detail.component').then(m => m.EventDetailComponent)
   },
+  {
+    path: 'face-registration',
+    canActivate: [authGuard],
+    loadChildren: () => import('./features/face-registration/face-registration.module').then(m => m.FaceRegistrationModule)
+  },
 
   { path: '**', redirectTo: 'events' }
 ];
