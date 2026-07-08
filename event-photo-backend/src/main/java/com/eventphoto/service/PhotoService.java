@@ -25,17 +25,23 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.Base64;
 
 @Service
 public class PhotoService {
@@ -49,6 +55,7 @@ public class PhotoService {
     private final GuestRegistrationService guestRegistrationService;
     private final FileStorageService fileStorageService;
     private final PhotoMapper photoMapper;
+    private final FaceRecognitionClient faceRecognitionClient;
 
     public PhotoService(PhotoRepository photoRepository,
                         PhotoGuestMappingRepository photoGuestMappingRepository,
@@ -56,7 +63,8 @@ public class PhotoService {
                         UserRepository userRepository,
                         GuestRegistrationService guestRegistrationService,
                         FileStorageService fileStorageService,
-                        PhotoMapper photoMapper) {
+                        PhotoMapper photoMapper,
+                        FaceRecognitionClient faceRecognitionClient) {
         this.photoRepository = photoRepository;
         this.photoGuestMappingRepository = photoGuestMappingRepository;
         this.eventRepository = eventRepository;
@@ -64,6 +72,7 @@ public class PhotoService {
         this.guestRegistrationService = guestRegistrationService;
         this.fileStorageService = fileStorageService;
         this.photoMapper = photoMapper;
+        this.faceRecognitionClient = faceRecognitionClient;
     }
 
     @Transactional
@@ -230,6 +239,244 @@ public class PhotoService {
                 .first(photoPage.isFirst())
                 .last(photoPage.isLast())
                 .build();
+    }
+
+    @Transactional
+    public List<PhotoResponseDTO> uploadPhotosWithFaceRecognition(UUID eventId, List<MultipartFile> files, String uploadedBy) {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + eventId));
+
+        try {
+            // First save all photos normally
+            List<PhotoResponseDTO> uploaded = new ArrayList<>();
+            List<Photo> savedPhotos = new ArrayList<>();
+
+            for (MultipartFile file : files) {
+                PhotoResponseDTO photoResponse = savePhoto(event, file, uploadedBy);
+                uploaded.add(photoResponse);
+                savedPhotos.add(findPhotoOrThrow(photoResponse.getPhotoId()));
+            }
+
+            // Prepare data for batch face recognition
+            List<byte[]> imageDataList = new ArrayList<>();
+            for (Photo photo : savedPhotos) {
+                Path filePath = fileStorageService.resolvePath(photo.getStoragePath());
+                byte[] imageData = java.nio.file.Files.readAllBytes(filePath);
+                imageDataList.add(imageData);
+            }
+
+            // Get event-specific users with embeddings
+            List<User> eventUsers = userRepository.findByEventId(eventId);
+            Map<String, List<Double>> knownEmbeddings = new HashMap<>();
+
+            for (User user : eventUsers) {
+                if (user.getFaceEmbedding() != null && user.isFaceRecognitionConsent()) {
+                    // Convert byte array to list of doubles
+                    byte[] embeddingBytes = user.getFaceEmbedding();
+                    List<Double> embeddingList = new ArrayList<>();
+                    for (byte b : embeddingBytes) {
+                        embeddingList.add((double) b);
+                    }
+                    knownEmbeddings.put(user.getUserId().toString(), embeddingList);
+                }
+            }
+
+            if (!knownEmbeddings.isEmpty()) {
+                // Use batch processing for face recognition
+                List<Map<String, Object>> recognitionResults = faceRecognitionClient.batchProcessFaces(imageDataList, knownEmbeddings);
+
+                // Process recognition results and tag users
+                for (int i = 0; i < recognitionResults.size(); i++) {
+                    Map<String, Object> result = recognitionResults.get(i);
+                    if (result.get("success") != null && (Boolean) result.get("success")) {
+                        processRecognitionResult(savedPhotos.get(i), result);
+                    }
+                }
+            }
+
+            log.info("Uploaded {} photos with face recognition for event {}", uploaded.size(), eventId);
+            return uploaded;
+
+        } catch (Exception e) {
+            log.error("Error processing batch face recognition: {}", e.getMessage());
+            // Return the saved photos even if face recognition failed
+            return uploadPhotos(eventId, files, uploadedBy);
+        }
+    }
+
+    private void processRecognitionResult(Photo photo, Map<String, Object> recognitionResult) {
+        try {
+            Object recognizedFacesObj = recognitionResult.get("recognized_faces");
+            if (recognizedFacesObj instanceof List) {
+                List<?> recognizedFacesList = (List<?>) recognizedFacesObj;
+                for (Object faceObj : recognizedFacesList) {
+                    if (faceObj instanceof Map) {
+                        Map<?, ?> faceMap = (Map<?, ?>) faceObj;
+                        String userIdStr = (String) faceMap.get("name");
+                        if (userIdStr != null && !"Unknown".equals(userIdStr)) {
+                            try {
+                                UUID userId = UUID.fromString(userIdStr);
+                                if (!photoGuestMappingRepository.existsByPhoto_PhotoIdAndUser_UserId(photo.getPhotoId(), userId)) {
+                                    User user = userRepository.findById(userId)
+                                            .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+                                    PhotoGuestMapping mapping = PhotoGuestMapping.builder()
+                                            .photo(photo)
+                                            .user(user)
+                                            .taggedBy("face-recognition-system")
+                                            .build();
+                                    photoGuestMappingRepository.save(mapping);
+                                    log.info("Auto-tagged user {} in photo {}", userId, photo.getPhotoId());
+                                }
+                            } catch (Exception e) {
+                                log.warn("Failed to tag user {} in photo {}: {}", userIdStr, photo.getPhotoId(), e.getMessage());
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("Error processing recognition result for photo {}: {}", photo.getPhotoId(), e.getMessage());
+        }
+    }
+
+    @Transactional
+    public PhotoResponseDTO processPhotoFaceRecognition(UUID photoId) throws Exception {
+        Photo photo = findPhotoOrThrow(photoId);
+
+        // Load the photo file
+        Path filePath = fileStorageService.resolvePath(photo.getStoragePath());
+        byte[] imageData = java.nio.file.Files.readAllBytes(filePath);
+
+        // Detect faces in the photo
+        Map<String, Object> detectionRequest = new HashMap<>();
+        detectionRequest.put("image_data", Base64.getEncoder().encodeToString(imageData));
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<Map<String, Object>> requestEntity = new HttpEntity<>(detectionRequest, headers);
+        String detectionUrl = "http://localhost:5000/api/v1/detect-faces";
+
+        try {
+            ResponseEntity<Map> detectionResponse = new RestTemplate().exchange(
+                detectionUrl,
+                HttpMethod.POST,
+                requestEntity,
+                Map.class
+            );
+
+            if (detectionResponse.getBody() == null || !Boolean.TRUE.equals(detectionResponse.getBody().get("success"))) {
+                throw new Exception("Face detection failed: " + (detectionResponse.getBody() != null ? detectionResponse.getBody().get("message") : "Unknown error"));
+            }
+
+            int facesDetected = (Integer) detectionResponse.getBody().get("faces_detected");
+            if (facesDetected == 0) {
+                return toResponseWithMappings(photo, null);
+            }
+
+            // Get all registered users for this event
+            List<User> eventUsers = userRepository.findByEventId(eventId);
+
+            // Build known embeddings map
+            Map<String, List<Double>> knownEmbeddings = new HashMap<>();
+            for (User user : eventUsers) {
+                if (user.getFaceEmbedding() != null) {
+                    // Convert byte array to list of doubles
+                    byte[] embeddingBytes = user.getFaceEmbedding();
+                    List<Double> embeddingList = new ArrayList<>();
+                    for (byte b : embeddingBytes) {
+                        embeddingList.add((double) b);
+                    }
+                    knownEmbeddings.put(user.getUserId().toString(), embeddingList);
+                }
+            }
+
+            if (knownEmbeddings.isEmpty()) {
+                return toResponseWithMappings(photo, null);
+            }
+
+            // Recognize faces
+            Map<String, Object> recognitionRequest = new HashMap<>();
+            recognitionRequest.put("image_data", Base64.getEncoder().encodeToString(imageData));
+            recognitionRequest.put("known_embeddings", knownEmbeddings);
+
+            HttpEntity<Map<String, Object>> recognitionRequestEntity = new HttpEntity<>(recognitionRequest, headers);
+            String recognitionUrl = "http://localhost:5000/api/v1/recognize-faces";
+
+            ResponseEntity<Map> recognitionResponse = new RestTemplate().exchange(
+                recognitionUrl,
+                HttpMethod.POST,
+                recognitionRequestEntity,
+                Map.class
+            );
+
+            if (recognitionResponse.getBody() == null || !Boolean.TRUE.equals(recognitionResponse.getBody().get("success"))) {
+                throw new Exception("Face recognition failed: " + (recognitionResponse.getBody() != null ? recognitionResponse.getBody().get("message") : "Unknown error"));
+            }
+
+            // Process recognized faces and tag users
+            Object recognizedFacesObj = recognitionResponse.getBody().get("recognized_faces");
+            if (recognizedFacesObj instanceof List) {
+                List<?> recognizedFacesList = (List<?>) recognizedFacesObj;
+                for (Object faceObj : recognizedFacesList) {
+                    if (faceObj instanceof Map) {
+                        Map<?, ?> faceMap = (Map<?, ?>) faceObj;
+                        String userIdStr = (String) faceMap.get("name");
+                        if (userIdStr != null && !"Unknown".equals(userIdStr)) {
+                            try {
+                                UUID userId = UUID.fromString(userIdStr);
+                                if (!photoGuestMappingRepository.existsByPhoto_PhotoIdAndUser_UserId(photoId, userId)) {
+                                    User user = userRepository.findById(userId)
+                                            .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+                                    PhotoGuestMapping mapping = PhotoGuestMapping.builder()
+                                            .photo(photo)
+                                            .user(user)
+                                            .taggedBy("face-recognition-system")
+                                            .build();
+                                    photoGuestMappingRepository.save(mapping);
+                                    log.info("Auto-tagged user {} in photo {}", userId, photoId);
+                                }
+                            } catch (Exception e) {
+                                log.warn("Failed to tag user {} in photo {}: {}", userIdStr, photoId, e.getMessage());
+                            }
+                        }
+                    }
+                }
+            }
+
+            return toResponseWithMappings(photo, null);
+
+        } catch (Exception e) {
+            log.error("Error processing face recognition for photo {}: {}", photoId, e.getMessage());
+            throw new Exception("Face recognition processing failed: " + e.getMessage());
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<PhotoResponseDTO> searchPhotosByFace(UUID userId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<Photo> photoPage = photoRepository.findTaggedPhotosByUserIdWithSearch(userId, "", pageable);
+
+        return photoPage.getContent().stream()
+                .map(photo -> toResponseWithMappings(photo, new UserPrincipal(userId, null, "GUEST")))
+                .toList();
+    }
+
+    private PhotoResponseDTO savePhotoWithFaceRecognition(Event event, MultipartFile file, String uploadedBy) {
+        try {
+            // First save the photo normally
+            PhotoResponseDTO photoResponse = savePhoto(event, file, uploadedBy);
+            Photo photo = findPhotoOrThrow(photoResponse.getPhotoId());
+
+            // Now process face recognition
+            return processPhotoFaceRecognition(photo.getPhotoId());
+        } catch (Exception e) {
+            log.error("Error saving photo with face recognition: {}", e.getMessage());
+            // If face recognition fails, still return the saved photo
+            return savePhoto(event, file, uploadedBy);
+        }
     }
 
     private PhotoResponseDTO savePhoto(Event event, MultipartFile file, String uploadedBy) {

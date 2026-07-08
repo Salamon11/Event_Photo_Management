@@ -35,10 +35,35 @@ public class PhotoController {
     @PostMapping(value = "/events/{eventId}/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Upload one or more photos for an event (Admin only)")
     public ResponseEntity<List<PhotoResponseDTO>> uploadPhotos(@PathVariable UUID eventId,
-                                                               @RequestParam("files") List<MultipartFile> files,
-                                                               @AuthenticationPrincipal UserPrincipal principal) {
+                                                             @RequestParam("files") List<MultipartFile> files,
+                                                             @AuthenticationPrincipal UserPrincipal principal) {
         List<PhotoResponseDTO> uploaded = photoService.uploadPhotos(eventId, files, principal.getEmail());
         return ResponseEntity.status(HttpStatus.CREATED).body(uploaded);
+    }
+
+    @PostMapping(value = "/events/{eventId}/upload-with-recognition", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Upload one or more photos with automatic face recognition (Admin only)")
+    public ResponseEntity<List<PhotoResponseDTO>> uploadPhotosWithFaceRecognition(@PathVariable UUID eventId,
+                                                                                 @RequestParam("files") List<MultipartFile> files,
+                                                                                 @AuthenticationPrincipal UserPrincipal principal) {
+        List<PhotoResponseDTO> uploaded = photoService.uploadPhotosWithFaceRecognition(eventId, files, principal.getEmail());
+        return ResponseEntity.status(HttpStatus.CREATED).body(uploaded);
+    }
+
+    @PostMapping("/{photoId}/process-faces")
+    @Operation(summary = "Process face recognition on an existing photo (Admin only)")
+    public ResponseEntity<PhotoResponseDTO> processPhotoFaceRecognition(@PathVariable UUID photoId) throws Exception {
+        PhotoResponseDTO result = photoService.processPhotoFaceRecognition(photoId);
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/users/{userId}/face-search")
+    @Operation(summary = "Search photos where a specific user is recognized")
+    public ResponseEntity<List<PhotoResponseDTO>> searchPhotosByFace(@PathVariable UUID userId,
+                                                                   @RequestParam(defaultValue = "0") int page,
+                                                                   @RequestParam(defaultValue = "20") int size) {
+        List<PhotoResponseDTO> results = photoService.searchPhotosByFace(userId, page, size);
+        return ResponseEntity.ok(results);
     }
 
     @GetMapping("/events/{eventId}")

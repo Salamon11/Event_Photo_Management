@@ -48,6 +48,13 @@ public class User {
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
+    @Column(name = "face_embedding", columnDefinition = "LONGBLOB")
+    private byte[] faceEmbedding;
+
+    @Column(name = "face_recognition_consent", nullable = false)
+    @Builder.Default
+    private boolean faceRecognitionConsent = false;
+
     public enum Role {
         ADMIN, GUEST
     }

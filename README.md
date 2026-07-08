@@ -154,3 +154,61 @@ backend is running.
 Photo upload/storage, gallery views, per-event albums, guest photo
 moderation, push notifications, and analytics are planned for subsequent
 sprints and are intentionally out of scope for this milestone.
+
+## Face Recognition Integration
+
+The application now includes face recognition capabilities using the InsightFace-FaceRecognition system.
+
+### Setup Instructions
+
+1. **Start the Face Recognition Service**:
+   ```bash
+   cd face-recognition-service
+   # On Windows:
+   start_service.bat
+   # On Linux/Mac:
+   # python -m venv venv
+   # source venv/bin/activate
+   # pip install -r requirements.txt
+   # python main.py
+   ```
+
+2. **Configure the Spring Boot Application**:
+   - Ensure the `app.face-recognition.service-url` property in your Spring Boot configuration points to the face recognition service (default: `http://localhost:5000`)
+
+3. **Database Schema Updates**:
+   - The `users` table now includes:
+     - `face_embedding` (LONGBLOB) - Stores face embeddings for recognition
+     - `face_recognition_consent` (BOOLEAN) - User consent for face recognition
+
+### Face Recognition Features
+
+1. **Photo Upload with Face Recognition**:
+   - `POST /api/photos/events/{eventId}/upload-with-recognition` - Upload photos with automatic face recognition
+   - `POST /api/photos/{photoId}/process-faces` - Process face recognition on existing photos
+
+2. **Face-Based Search**:
+   - `GET /api/photos/users/{userId}/face-search` - Find photos where a specific user is recognized
+
+3. **Automatic Tagging**:
+   - The system automatically tags recognized users in photos based on face matching
+
+### User Consent and Privacy
+
+- Users must explicitly consent to face recognition via the `face_recognition_consent` field
+- Only users who have consented will be included in face recognition processing
+- Face embeddings are stored securely in the database
+
+### Technical Details
+
+- **Face Detection**: Uses InsightFace with the `buffalo_s` model
+- **Face Recognition**: Cosine similarity matching with a 0.5 threshold
+- **Performance**: Multi-threaded processing with retry logic
+- **Integration**: REST API communication between Java backend and Python service
+
+## Security Considerations
+
+- Face recognition is only performed on users who have given explicit consent
+- Face embeddings are treated as sensitive biometric data
+- Access to face recognition endpoints is restricted to ADMIN roles only
+- All face recognition operations are logged for audit purposes
